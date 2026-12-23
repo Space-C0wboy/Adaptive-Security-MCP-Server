@@ -14,9 +14,11 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import re
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any
+from urllib.parse import unquote
 
 import httpx
 
@@ -58,6 +60,13 @@ def _parse_retry_after(header_value: str | None) -> float | None:
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
     return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+
+
+def _check_path(path: str) -> None:
+    """Reject a path that could leave the API: every request carries the API key."""
+    segments = re.split(r"[/\\]", unquote(re.split(r"[?#]", path, maxsplit=1)[0]))
+    if not path.startswith("/") or "." in segments or ".." in segments:
+        raise ValueError("path must start with '/' and must not contain '.' or '..' segments")
 
 
 class AdaptiveClient:
@@ -124,6 +133,7 @@ class AdaptiveClient:
             The parsed JSON body on success.
 
         Raises:
+            ValueError: if ``path`` could leave the API (see ``_check_path``).
             AdaptiveAPIError: on HTTP ``>= 400``, a network failure that exhausts
                 all retries, or an undecodable (non-JSON) success body.
 
@@ -131,6 +141,7 @@ class AdaptiveClient:
         retried up to ``_MAX_RETRIES`` times with exponential backoff and full
         jitter. A server ``Retry-After`` takes precedence (capped).
         """
+        _check_path(path)
         if self._client is None:
             await self.connect()
         if self._client is None:  # pragma: no cover - connect() always sets it
