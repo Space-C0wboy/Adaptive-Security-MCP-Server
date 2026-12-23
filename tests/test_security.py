@@ -49,3 +49,20 @@ async def test_request_tool_still_accepts_dots_in_query_and_names(httpx_mock):
         await mcp.call_tool("adaptive_request", {"path": "/v2/a..b", "params": {"q": "../c"}})
     url = httpx_mock.get_request().url
     assert (url.host, url.path, url.params["q"]) == ("api.example.com", "/v2/a..b", "../c")
+
+
+async def test_id_argument_stays_one_path_segment(httpx_mock):
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        await mcp.call_tool("get_user", {"userId": "a/b?x=1#c"})
+    assert httpx_mock.get_request().url.raw_path == b"/v2/users/a%2Fb%3Fx%3D1%23c"
+
+
+@pytest.mark.parametrize("user_id", ["..", "../groups"])
+@pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
+async def test_id_argument_cannot_climb(httpx_mock, user_id):
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        with pytest.raises(ToolError):
+            await mcp.call_tool("get_user", {"userId": user_id})
+    assert httpx_mock.get_requests() == []

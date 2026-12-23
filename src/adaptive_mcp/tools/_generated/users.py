@@ -17,7 +17,7 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
-from .._common import execute_request
+from .._common import execute_request, path_segment
 
 
 def register(mcp: FastMCP) -> None:
@@ -26,7 +26,7 @@ def register(mcp: FastMCP) -> None:
     async def get_user(
         userId: Annotated[str, Field(description="Path param: userId (string)")],
     ) -> Any:
-        return await execute_request(f"/v2/users/{userId}")
+        return await execute_request(f"/v2/users/{path_segment(userId)}")
 
     # listUsers (GET /v2/users) — tool name "list_users"
     @mcp.tool(name="list_users", description="List users GET /v2/users. Params: page_after, page_size.")

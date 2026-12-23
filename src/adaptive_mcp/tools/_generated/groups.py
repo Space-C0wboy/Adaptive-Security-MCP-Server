@@ -17,7 +17,7 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
-from .._common import execute_request
+from .._common import execute_request, path_segment
 
 
 def register(mcp: FastMCP) -> None:
@@ -26,7 +26,7 @@ def register(mcp: FastMCP) -> None:
     async def get_group(
         groupId: Annotated[str, Field(description="Path param: groupId (string)")],
     ) -> Any:
-        return await execute_request(f"/v2/groups/{groupId}")
+        return await execute_request(f"/v2/groups/{path_segment(groupId)}")
 
     # getGroupMembers (GET /v2/groups/{groupId}/users) — tool name "get_group_members"
     @mcp.tool(name="get_group_members", description="Get group users GET /v2/groups/{groupId}/users. Params: groupId, page_after, page_size.")
@@ -35,7 +35,7 @@ def register(mcp: FastMCP) -> None:
         page_after: Annotated[str | None, Field(default=None, description="Query param: page_after (string)")] = None,
         page_size: Annotated[int | None, Field(default=100, description="Query param: page_size (integer)")] = 100,
     ) -> Any:
-        return await execute_request(f"/v2/groups/{groupId}/users", {"page_after": page_after, "page_size": page_size})
+        return await execute_request(f"/v2/groups/{path_segment(groupId)}/users", {"page_after": page_after, "page_size": page_size})
 
     # listGroups (GET /v2/groups) — tool name "list_groups"
     @mcp.tool(name="list_groups", description="List groups GET /v2/groups. Params: page_after, page_size.")

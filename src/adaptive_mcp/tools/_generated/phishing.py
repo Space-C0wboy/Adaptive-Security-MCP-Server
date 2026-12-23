@@ -17,7 +17,7 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
-from .._common import execute_request
+from .._common import execute_request, path_segment
 
 
 def register(mcp: FastMCP) -> None:
@@ -26,7 +26,7 @@ def register(mcp: FastMCP) -> None:
     async def get_phishing_campaign(
         campaignId: Annotated[str, Field(description="Path param: campaignId (string)")],
     ) -> Any:
-        return await execute_request(f"/v2/phishing/campaigns/{campaignId}")
+        return await execute_request(f"/v2/phishing/campaigns/{path_segment(campaignId)}")
 
     # getPhishingEnrollments (GET /v2/phishing/campaigns/enrollments) — tool name "get_phishing_enrollments"
     @mcp.tool(name="get_phishing_enrollments", description="Get phishing enrollments GET /v2/phishing/campaigns/enrollments. Params: user_id, campaign_id, simulation_id, page_after, page_size.")
@@ -44,7 +44,7 @@ def register(mcp: FastMCP) -> None:
     async def get_simulation(
         simulationId: Annotated[str, Field(description="Path param: simulationId (string)")],
     ) -> Any:
-        return await execute_request(f"/v2/phishing/simulations/{simulationId}")
+        return await execute_request(f"/v2/phishing/simulations/{path_segment(simulationId)}")
 
     # listCampaignSimulations (GET /v2/phishing/campaigns/{campaignId}/simulations) — tool name "list_campaign_simulations"
     @mcp.tool(name="list_campaign_simulations", description="List simulations for campaign GET /v2/phishing/campaigns/{campaignId}/simulations. Params: campaignId, page_after, page_size.")
@@ -53,7 +53,7 @@ def register(mcp: FastMCP) -> None:
         page_after: Annotated[str | None, Field(default=None, description="Query param: page_after (string)")] = None,
         page_size: Annotated[int | None, Field(default=50, description="Query param: page_size (integer)")] = 50,
     ) -> Any:
-        return await execute_request(f"/v2/phishing/campaigns/{campaignId}/simulations", {"page_after": page_after, "page_size": page_size})
+        return await execute_request(f"/v2/phishing/campaigns/{path_segment(campaignId)}/simulations", {"page_after": page_after, "page_size": page_size})
 
     # listPhishingCampaigns (GET /v2/phishing/campaigns) — tool name "list_phishing_campaigns"
     @mcp.tool(name="list_phishing_campaigns", description="List phishing campaigns GET /v2/phishing/campaigns. Params: page_after, page_size.")

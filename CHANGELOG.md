@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format is based on
 ### Security
 
 - `adaptive_request` rejects a path that does not start with `/` or that contains `.` or `..` segments. Such a path could send the API token to another host.
+- ID arguments are percent-encoded, so an ID cannot change which endpoint is called.
 
 ## [0.1.2] - 2026-11-05
 
