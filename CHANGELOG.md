@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format is based on
 
 - `adaptive_request` rejects a path that does not start with `/` or that contains `.` or `..` segments. Such a path could send the API token to another host.
 - ID arguments are percent-encoded, so an ID cannot change which endpoint is called.
+- A control character in `ADAPTIVE_API_KEY` is now a startup error. Before, the request error quoted the key.
 
 ## [0.1.2] - 2026-11-05
 

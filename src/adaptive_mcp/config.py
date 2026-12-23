@@ -53,6 +53,10 @@ class Config:
                 "ADAPTIVE_API_KEY is required. Set it in your environment or .env file."
             )
 
+        if any(ord(c) < 32 or ord(c) == 127 for c in api_key):
+            # httpx quotes an illegal header value in its error, which would expose the key.
+            raise ConfigError("ADAPTIVE_API_KEY contains a control character (line break?).")
+
         base_url = (
             os.getenv("ADAPTIVE_BASE_URL", "https://api.adaptivesecurity.com").strip().rstrip("/")
         )

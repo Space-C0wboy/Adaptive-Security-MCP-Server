@@ -5,7 +5,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 import adaptive_mcp.client as client_mod
-from adaptive_mcp.config import reset_config_cache
+from adaptive_mcp.config import ConfigError, reset_config_cache
 from adaptive_mcp.server import build_server
 
 
@@ -66,3 +66,12 @@ async def test_id_argument_cannot_climb(httpx_mock, user_id):
         with pytest.raises(ToolError):
             await mcp.call_tool("get_user", {"userId": user_id})
     assert httpx_mock.get_requests() == []
+
+
+@pytest.mark.parametrize("bad", ["\n", "\r", "\t", "\x7f"])
+def test_control_character_in_key_fails_at_startup_without_echo(monkeypatch, bad):
+    monkeypatch.setenv("ADAPTIVE_API_KEY", f"dummy{bad}rest")
+    reset_config_cache()
+    with pytest.raises(ConfigError) as ei:
+        build_server()
+    assert "dummy" not in str(ei.value) and "rest" not in str(ei.value)
