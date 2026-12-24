@@ -63,7 +63,7 @@ def _parse_retry_after(header_value: str | None) -> float | None:
 
 
 def _check_path(path: str) -> None:
-    """Reject a path that could leave the API: every request carries the API key.
+    """Reject a path with a query, or one that could leave the API with the API key.
 
     A server may decode a path more than once or drop ``;params`` before it resolves dots,
     so the check looks at the fully decoded path, without them.
@@ -78,6 +78,9 @@ def _check_path(path: str) -> None:
     segments = [re.split(r"[;?#]", s, maxsplit=1)[0] for s in re.split(r"[/\\]", decoded)]
     if not path.startswith("/") or "." in segments or ".." in segments:
         raise ValueError("path must start with '/' and must not contain '.' or '..' segments")
+    # httpx replaces a query in the URL with ``params``, so its filters would be lost.
+    if "?" in path:
+        raise ValueError("path must not contain '?': put query parameters in params")
 
 
 class AdaptiveClient:
@@ -144,7 +147,7 @@ class AdaptiveClient:
             The parsed JSON body on success.
 
         Raises:
-            ValueError: if ``path`` could leave the API (see ``_check_path``).
+            ValueError: if ``path`` has a query or could leave the API (see ``_check_path``).
             AdaptiveAPIError: on HTTP ``>= 400``, a network failure that exhausts
                 all retries, or an undecodable (non-JSON) success body.
 

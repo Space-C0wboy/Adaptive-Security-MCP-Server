@@ -31,7 +31,12 @@ def register(mcp: FastMCP) -> None:
     async def adaptive_request(
         path: Annotated[
             str,
-            Field(description="Request path beginning with '/', e.g. '/v2/phishing/campaigns'."),
+            Field(
+                description=(
+                    "Request path beginning with '/', e.g. '/v2/phishing/campaigns'. "
+                    "Must not contain '?': put query parameters in params."
+                )
+            ),
         ],
         params: Annotated[
             dict | str | None,

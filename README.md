@@ -66,7 +66,8 @@ See [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) for the **full tool ↔ method ↔ 
 - **`list_audit_logs`** filters the admin audit trail by `start_date`, `end_date`, and a list
   of `actions` (e.g. `CREATED_TRAINING_CAMPAIGN`, `SCHEDULED_TRAINING_CAMPAIGN`, `ADDED_ADMIN`).
 - **`adaptive_request` escape hatch** issues a raw `GET` against any path for endpoints
-  without a dedicated tool. It is GET-only by construction — it cannot mutate.
+  without a dedicated tool. It is GET-only by construction — it cannot mutate. Query
+  parameters go in `params`; a path that contains `?` is rejected.
 
 ## Quick start
 

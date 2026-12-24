@@ -55,6 +55,17 @@ async def test_request_tool_cannot_leave_the_api(httpx_mock, path):
     assert httpx_mock.get_requests() == []
 
 
+@pytest.mark.parametrize("params", [None, {"page_size": 5}])
+@pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
+async def test_request_tool_refuses_a_query_in_the_path(httpx_mock, params):
+    """httpx would replace it with ``params`` and return unfiltered data."""
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        with pytest.raises(ToolError, match="params"):
+            await mcp.call_tool("adaptive_request", {"path": "/v2/e?user_id=abc", "params": params})
+    assert httpx_mock.get_requests() == []
+
+
 async def test_request_tool_still_accepts_dots_in_query_and_names(httpx_mock):
     httpx_mock.add_response(json={})
     async with Client(build_server()) as mcp:
