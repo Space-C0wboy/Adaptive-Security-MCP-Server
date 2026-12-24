@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-24
+
 ### Security
 
 - `adaptive_request` rejects a path that does not start with `/` or that contains `.` or `..` segments, also when they are encoded more than once or followed by `;`. Such a path could send the API token to another host.
