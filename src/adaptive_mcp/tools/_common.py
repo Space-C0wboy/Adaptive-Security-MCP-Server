@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import quote
 
 from ..client import get_client
 
@@ -48,6 +49,11 @@ def coerce_json(value: Any) -> Any:
             if isinstance(parsed, (dict, list)):
                 return parsed
     return value
+
+
+def path_segment(value: Any) -> str:
+    """Percent-encode a path argument so it stays a single URL segment."""
+    return quote(str(value), safe="")
 
 
 async def execute_request(

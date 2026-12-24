@@ -53,8 +53,8 @@ def test_generate_writes_modules(tmp_path):
     assert "def register(mcp" in users
     assert 'name="list_users"' in users
     assert 'name="get_user"' in users
-    # path param interpolated via f-string, query params forwarded
-    assert 'f"/v2/users/{userId}"' in users
+    # path param encoded and interpolated via f-string, query params forwarded
+    assert 'f"/v2/users/{path_segment(userId)}"' in users
     assert '"/v2/users"' in users
 
     init = (out_dir / "__init__.py").read_text()

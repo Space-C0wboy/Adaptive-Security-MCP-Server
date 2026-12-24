@@ -162,7 +162,7 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
-from .._common import execute_request
+from .._common import {imports}
 
 
 def register(mcp: FastMCP) -> None:
@@ -172,12 +172,11 @@ def register(mcp: FastMCP) -> None:
 def _path_expr(path: str, path_params: list[dict]) -> str:
     """Return the Python expression for the request path.
 
-    With path params, an f-string literal (the OpenAPI ``{name}`` placeholders are
-    already valid f-string fields since param names are Python identifiers); with
-    none, a plain string literal.
+    With path params, an f-string literal that passes each OpenAPI ``{name}``
+    placeholder through ``path_segment``; with none, a plain string literal.
     """
     if path_params:
-        return "f" + json.dumps(path)
+        return "f" + re.sub(r"\{(\w+)\}", r"{path_segment(\1)}", json.dumps(path))
     return json.dumps(path)
 
 
@@ -236,7 +235,10 @@ def _emit_tool(op: dict) -> str:
 def _emit_module(mod: str, ops: list[dict]) -> str:
     """Render a full generated module's source."""
     tag = ops[0]["tag"] if ops else mod
-    out = _HEADER.replace("{tag}", tag)
+    imports = "execute_request"
+    if any(op["path_params"] for op in ops):
+        imports += ", path_segment"
+    out = _HEADER.replace("{tag}", tag).replace("{imports}", imports)
     out += "\n".join(_emit_tool(op) for op in ops)
     return out
 

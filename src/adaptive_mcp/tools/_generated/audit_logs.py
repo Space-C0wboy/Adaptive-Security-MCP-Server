@@ -17,7 +17,7 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
-from .._common import execute_request
+from .._common import execute_request, path_segment
 
 
 def register(mcp: FastMCP) -> None:
@@ -26,7 +26,7 @@ def register(mcp: FastMCP) -> None:
     async def get_audit_log(
         auditLogId: Annotated[str, Field(description="Path param: auditLogId (string)")],
     ) -> Any:
-        return await execute_request(f"/v2/audit-logs/{auditLogId}")
+        return await execute_request(f"/v2/audit-logs/{path_segment(auditLogId)}")
 
     # listAuditLogs (GET /v2/audit-logs) — tool name "list_audit_logs"
     @mcp.tool(name="list_audit_logs", description="List audit logs GET /v2/audit-logs. Params: page_after, page_size, start_date, end_date, actions.")

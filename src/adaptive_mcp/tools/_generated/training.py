@@ -17,7 +17,7 @@ from typing import Annotated, Any
 from fastmcp import FastMCP
 from pydantic import Field
 
-from .._common import execute_request
+from .._common import execute_request, path_segment
 
 
 def register(mcp: FastMCP) -> None:
@@ -26,7 +26,7 @@ def register(mcp: FastMCP) -> None:
     async def get_training_campaign(
         campaignId: Annotated[str, Field(description="Path param: campaignId (string)")],
     ) -> Any:
-        return await execute_request(f"/v2/training/campaigns/{campaignId}")
+        return await execute_request(f"/v2/training/campaigns/{path_segment(campaignId)}")
 
     # getTrainingCampaignEnrollments (GET /v2/training/campaigns/enrollments) — tool name "get_training_campaign_enrollments"
     @mcp.tool(name="get_training_campaign_enrollments", description="Get training campaign enrollments details GET /v2/training/campaigns/enrollments. Params: user_id, campaign_id, page_after, page_size.")
