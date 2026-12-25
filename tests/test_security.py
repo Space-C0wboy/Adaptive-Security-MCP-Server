@@ -127,7 +127,7 @@ async def test_id_argument_stays_one_path_segment_in_every_tool(httpx_mock):
             assert sent == re.sub(r"\{\w+\}", "a%2Fb%3Fx%3D1%23c%3Bd%25", template), name
 
 
-@pytest.mark.parametrize("value", ["", "  ", "..", "../groups", "..;x", "%2e%2e"])
+@pytest.mark.parametrize("value", ["", "  ", "..", "../groups", "..;x", "%2e%2e", "enrollments"])
 @pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
 async def test_bad_id_argument_sends_nothing_in_any_tool(httpx_mock, value):
     httpx_mock.add_response(json={}, is_reusable=True)

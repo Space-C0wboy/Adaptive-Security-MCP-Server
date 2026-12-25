@@ -56,6 +56,10 @@ def path_segment(value: Any) -> str:
     if not str(value).strip():
         # An empty segment would call the list endpoint instead.
         raise ValueError("An ID argument must not be empty.")
+    # shortcut: the one fixed segment that sits where an ID goes (.../campaigns/enrollments);
+    # add any new one when the tools are regenerated.
+    if str(value) == "enrollments":
+        raise ValueError('"enrollments" is not an ID. It names a separate list endpoint.')
     return quote(str(value), safe="")
 
 
