@@ -74,12 +74,19 @@ async def execute_request(
 
     Returns:
         The JSON payload returned by the client.
+
+    Raises:
+        ValueError: ``params`` is neither unset nor a JSON object.
     """
     client = await get_client()
     # The whole params object may have been stringified by the client.
     if isinstance(params, str):
-        params = coerce_json(params)
-    raw = params if isinstance(params, dict) else {}
+        # A blank string or "null" asks for no filters.
+        params = None if params.strip() in ("", "null") else coerce_json(params)
+    if params is not None and not isinstance(params, dict):
+        # Dropping it would run the call unfiltered and look like a success.
+        raise ValueError('params must be a JSON object, e.g. {"page_size": 50}')
+    raw = params or {}
     # Drop unset args first, then coerce any survivors that arrived as JSON strings.
     cleaned = {k: coerce_json(v) for k, v in drop_none(raw).items()}
     return await client.request(path, params=cleaned)

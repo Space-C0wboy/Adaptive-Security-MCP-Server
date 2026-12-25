@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format is based on
 ### Fixed
 
 - `adaptive_request` rejects a path that contains `?` and says to use `params`. Before, the query was dropped and the call returned unfiltered data.
+- `adaptive_request` rejects `params` that is not a JSON object, such as a query string, a list or malformed JSON. Before, it was dropped and the call returned unfiltered data.
 - An empty or blank ID argument is now an error. Before, it requested the list path instead.
 
 ## [0.1.3] - 2026-12-24

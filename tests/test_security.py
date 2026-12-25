@@ -66,6 +66,24 @@ async def test_request_tool_refuses_a_query_in_the_path(httpx_mock, params):
     assert httpx_mock.get_requests() == []
 
 
+@pytest.mark.parametrize("params", ["user_id=abc", '{"user_id": "abc"', '["abc"]'])
+@pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
+async def test_request_tool_refuses_params_that_are_not_an_object(httpx_mock, params):
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        with pytest.raises(ToolError, match="JSON object"):
+            await mcp.call_tool("adaptive_request", {"path": "/v2/e", "params": params})
+    assert httpx_mock.get_requests() == []
+
+
+@pytest.mark.parametrize("params", ["", "null"])
+async def test_request_tool_treats_blank_params_as_none(httpx_mock, params):
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        await mcp.call_tool("adaptive_request", {"path": "/v2/e", "params": params})
+    assert httpx_mock.get_request().url.query == b""
+
+
 async def test_request_tool_still_accepts_dots_in_query_and_names(httpx_mock):
     httpx_mock.add_response(json={})
     async with Client(build_server()) as mcp:
