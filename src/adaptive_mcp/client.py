@@ -4,7 +4,7 @@ This is the network transport layer. The server and the generated tools speak to
 Adaptive exclusively through :class:`AdaptiveClient`, so authentication, retry/
 backoff, error handling, and connection pooling live in one place.
 
-Every Adaptive operation is an HTTP ``GET`` against the same base URL with a path
+Every request this client sends is an HTTP ``GET`` against the same base URL with a path
 and optional query parameters, so the client is deliberately thin — it knows how
 to send a GET safely and interpret the result, not anything about specific routes.
 """
@@ -175,9 +175,11 @@ class AdaptiveClient:
             try:
                 response = await self._client.get(url, params=params)
             except httpx.HTTPError as e:
+                # str() of an httpx timeout is usually empty, so always name the type.
+                reason = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
                 if attempt == _MAX_RETRIES - 1:
-                    raise AdaptiveAPIError(0, f"Network error: {e}") from e
-                logger.warning("Network error on attempt %d: %s", attempt + 1, e)
+                    raise AdaptiveAPIError(0, f"Network error: {reason}") from e
+                logger.warning("Network error on attempt %d: %s", attempt + 1, reason)
                 next_backoff = random.uniform(0, 2**attempt)
                 continue
 

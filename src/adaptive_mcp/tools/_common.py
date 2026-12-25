@@ -51,8 +51,28 @@ def coerce_json(value: Any) -> Any:
     return value
 
 
+def query_value(value: Any) -> Any:
+    """Prepare one query value: a stringified list becomes a list, an object stays JSON text.
+
+    httpx would send a dict as its Python repr, which is not JSON.
+    """
+    parsed = coerce_json(value)
+    if isinstance(parsed, dict):
+        return value if isinstance(value, str) else json.dumps(value)
+    if isinstance(parsed, list):
+        return [json.dumps(v) if isinstance(v, (dict, list)) else v for v in parsed]
+    return parsed
+
+
 def path_segment(value: Any) -> str:
     """Percent-encode a path argument so it stays a single URL segment."""
+    if not str(value).strip():
+        # An empty segment would call the list endpoint instead.
+        raise ValueError("An ID argument must not be empty.")
+    # shortcut: the one fixed segment that sits where an ID goes (.../campaigns/enrollments);
+    # add any new one when the tools are regenerated.
+    if str(value) == "enrollments":
+        raise ValueError('"enrollments" is not an ID. It names a separate list endpoint.')
     return quote(str(value), safe="")
 
 
@@ -66,17 +86,25 @@ async def execute_request(
         path: The request path (path parameters already interpolated).
         params: Optional query parameters; may arrive as a real dict, or as a
             JSON string the MCP client stringified (which is coerced back). Unset
-            (``None``) values inside it are dropped, and any individual value that
-            arrived as a JSON-encoded list/object is coerced back to Python.
+            (``None``) values inside it are dropped, a value that arrived as a
+            JSON-encoded list is coerced back to a list, and an object value is
+            sent as JSON text.
 
     Returns:
         The JSON payload returned by the client.
+
+    Raises:
+        ValueError: ``params`` is neither unset nor a JSON object.
     """
     client = await get_client()
     # The whole params object may have been stringified by the client.
     if isinstance(params, str):
-        params = coerce_json(params)
-    raw = params if isinstance(params, dict) else {}
-    # Drop unset args first, then coerce any survivors that arrived as JSON strings.
-    cleaned = {k: coerce_json(v) for k, v in drop_none(raw).items()}
+        # A blank string or "null" asks for no filters.
+        params = None if params.strip() in ("", "null") else coerce_json(params)
+    if params is not None and not isinstance(params, dict):
+        # Dropping it would run the call unfiltered and look like a success.
+        raise ValueError('params must be a JSON object, e.g. {"page_size": 50}')
+    raw = params or {}
+    # Drop unset args first, then prepare the survivors for the query string.
+    cleaned = {k: query_value(v) for k, v in drop_none(raw).items()}
     return await client.request(path, params=cleaned)

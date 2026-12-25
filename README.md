@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/Space-C0wboy/Adaptive-Security-MCP-Server/actions/workflows/ci.yml/badge.svg)](https://github.com/Space-C0wboy/Adaptive-Security-MCP-Server/actions/workflows/ci.yml)
 [![status: beta](https://img.shields.io/badge/status-beta-orange.svg)](#)
-[![read-only API](https://img.shields.io/badge/API-read--only-brightgreen.svg)](#read-only-by-design)
+[![read-only server](https://img.shields.io/badge/server-read--only-brightgreen.svg)](#read-only-by-design)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the
 **Adaptive Security Awareness Training API (v2)** (REST) to AI assistants. It provides
@@ -67,7 +67,7 @@ See [`docs/ENDPOINTS.md`](docs/ENDPOINTS.md) for the **full tool ↔ method ↔ 
   of `actions` (e.g. `CREATED_TRAINING_CAMPAIGN`, `SCHEDULED_TRAINING_CAMPAIGN`, `ADDED_ADMIN`).
 - **`adaptive_request` escape hatch** issues a raw `GET` against any path for endpoints
   without a dedicated tool. It is GET-only by construction — it cannot mutate. Query
-  parameters go in `params`; a path that contains `?` is rejected.
+  parameters go in `params`, which must be a JSON object; a path that contains `?` is rejected.
 
 ## Quick start
 
@@ -103,7 +103,10 @@ it for you on every request.
 
 ### Configuration
 
-Copy `.env.example` to `.env` and set:
+Set these as environment variables, for example in the `env` block of your MCP client
+([Editor integration](#editor-integration)). From a source checkout you can instead copy
+`.env.example` to `.env` in the repository root. An installed package looks for `.env` in its
+own install folder and the folders above it, not in your working directory.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
@@ -236,7 +239,7 @@ from the committed `_generated/` modules and does not regenerate.
 
 Key generator behavior:
 - Operations are grouped by OpenAPI tag into one module per domain.
-- Only `GET` operations are generated (the API is read-only); path parameters are interpolated
+- Only `GET` operations are generated (this server is read-only); path parameters are interpolated
   into the URL and query parameters are forwarded with their spec defaults.
 - Tool names are the snake_case form of each `operationId`.
 
@@ -249,7 +252,8 @@ uv run python scripts/generate_from_openapi.py  # regenerate tools + ENDPOINTS.m
 ```
 
 CI runs ruff + pytest on Python 3.10 / 3.11 / 3.12 (see `.github/workflows/ci.yml`). A pushed
-`v*` tag builds and publishes to PyPI via trusted publishing (see `.github/workflows/release.yml`).
+`v*` tag runs the same checks, then builds and publishes to PyPI via trusted publishing (see
+`.github/workflows/release.yml`). The tagged commit must be on `master`.
 
 ## License
 

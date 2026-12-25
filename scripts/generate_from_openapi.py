@@ -33,7 +33,7 @@ DEFAULT_SPEC = Path("Source Material/openapi.json")
 DEFAULT_OUT_DIR = Path("src/adaptive_mcp/tools/_generated")
 DEFAULT_DOC = Path("docs/ENDPOINTS.md")
 
-# The Adaptive API is read-only and the client only issues GET, so we generate
+# This server is read-only: the client only issues GET, so we generate
 # tools for GET endpoints only. Other methods would produce tools that silently
 # issue a GET — restrict here to make the invariant explicit.
 _HTTP_METHODS = ("get",)
@@ -72,6 +72,12 @@ def module_name(tag: str) -> str:
     return s
 
 
+def schema_types(schema: dict) -> list[str]:
+    """Return a schema's type names without ``"null"`` (OpenAPI 3.1 allows a list)."""
+    t = (schema or {}).get("type") or []
+    return [name for name in ([t] if isinstance(t, str) else t) if name != "null"]
+
+
 def py_type(schema: dict, *, required: bool) -> str:
     """Map an OpenAPI parameter schema to a Python annotation string.
 
@@ -80,7 +86,8 @@ def py_type(schema: dict, *, required: bool) -> str:
     (see ``coerce_json``). Without ``| str`` the transport would reject the string
     before our code runs.
     """
-    base = _TYPE_MAP.get((schema or {}).get("type"), "Any")
+    types = schema_types(schema)
+    base = _TYPE_MAP.get(types[0], "Any") if len(types) == 1 else "Any"
     if base == "list":
         return "list | str" if required else "list | str | None"
     return base if required else f"{base} | None"
@@ -200,15 +207,15 @@ def _emit_tool(op: dict) -> str:
     lines: list[str] = []
     for p in pps:
         ann = py_type(p.get("schema", {}), required=True)
-        pdesc = json.dumps(
-            f"Path param: {p['name']} ({(p.get('schema') or {}).get('type', 'string')})"
-        )
+        types = " or ".join(schema_types(p.get("schema", {}))) or "string"
+        pdesc = json.dumps(f"Path param: {p['name']} ({types})")
         lines.append(f"        {p['name']}: Annotated[{ann}, Field(description={pdesc})],")
     for p in qps:
         schema = p.get("schema", {})
         ann = py_type(schema, required=False)
         default = _default_literal(schema)
-        pdesc = json.dumps(f"Query param: {p['name']} ({schema.get('type', 'string')})")
+        types = " or ".join(schema_types(schema)) or "string"
+        pdesc = json.dumps(f"Query param: {p['name']} ({types})")
         lines.append(
             f"        {p['name']}: Annotated[{ann}, Field(default={default}, description={pdesc})] = {default},"
         )

@@ -30,7 +30,8 @@
         "summary": "List audit logs",
         "tags": ["Audit Logs"],
         "parameters": [
-          { "name": "actions", "in": "query", "required": false, "schema": { "type": "array", "items": { "type": "string" } } }
+          { "name": "actions", "in": "query", "required": false, "schema": { "type": "array", "items": { "type": "string" } } },
+          { "name": "start_date", "in": "query", "required": false, "schema": { "type": ["string", "null"] } }
         ]
       }
     }

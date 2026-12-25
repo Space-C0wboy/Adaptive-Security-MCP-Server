@@ -92,3 +92,19 @@ async def test_execute_request_coerces_stringified_list_value(monkeypatch):
     monkeypatch.setattr(_common, "get_client", fake_get_client)
     await _common.execute_request("/v2/audit-logs", {"actions": '["CREATED_API_KEY"]'})
     assert seen["params"] == {"actions": ["CREATED_API_KEY"]}
+
+
+async def test_execute_request_sends_object_values_as_json(monkeypatch):
+    """httpx would send a dict value as its Python repr."""
+    seen = {}
+
+    class FakeClient:
+        async def request(self, path, *, params=None):
+            seen["params"] = params
+
+    async def fake_get_client():
+        return FakeClient()
+
+    monkeypatch.setattr(_common, "get_client", fake_get_client)
+    await _common.execute_request("/v2/x", {"s": '{"a":1}', "d": {"a": 1}, "l": '[{"a":1},"b"]'})
+    assert seen["params"] == {"s": '{"a":1}', "d": '{"a": 1}', "l": ['{"a": 1}', "b"]}

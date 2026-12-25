@@ -5,7 +5,7 @@ description = "MCP server for the Adaptive Security Awareness Training API"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-license-files = []
+license-files = ["LICENSE"]
 authors = [
     { name = "Kierston Grantham" },
 ]
@@ -46,6 +46,18 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/adaptive_mcp"]
+
+# An allow list, so planning documents and local files never ship in the sdist.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/scripts",
+    "/docs/ENDPOINTS.md",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+]
 
 [tool.ruff]
 line-length = 100
