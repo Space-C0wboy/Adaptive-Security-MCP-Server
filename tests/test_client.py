@@ -2,21 +2,23 @@
 import httpx
 import pytest
 
-from adaptive_mcp.client import _MAX_RETRY_AFTER_SECONDS, AdaptiveClient, _parse_retry_after
+from adaptive_mcp.client import AdaptiveClient, _parse_retry_after
 from adaptive_mcp.config import Config
 from adaptive_mcp.errors import AdaptiveAPIError
 
 
 @pytest.fixture(autouse=True)
 def _no_backoff_sleep(monkeypatch):
-    """Make retry backoff instant so tests don't actually sleep."""
+    """Make retry backoff instant so tests don't actually sleep; record the delays."""
+    delays = []
 
-    async def _instant(_seconds):
-        return None
+    async def _instant(seconds):
+        delays.append(seconds)
 
     import adaptive_mcp.client as client_mod
 
     monkeypatch.setattr(client_mod.asyncio, "sleep", _instant)
+    return delays
 
 
 def _cfg(**over):
@@ -105,9 +107,17 @@ async def test_non_json_success_body_raises(httpx_mock):
     await client.close()
 
 
-def test_parse_retry_after_seconds_and_cap():
+async def test_retry_after_header_is_capped(httpx_mock, _no_backoff_sleep):
+    httpx_mock.add_response(status_code=429, headers={"retry-after": "120"})
+    httpx_mock.add_response(json={"ok": True})
+    client = AdaptiveClient(_cfg())
+    await client.request("/v2/users")
+    assert _no_backoff_sleep == [60.0]
+    await client.close()
+
+
+def test_parse_retry_after_seconds():
     assert _parse_retry_after("2") == 2.0
     assert _parse_retry_after(None) is None
     assert _parse_retry_after("not-a-date") is None
     assert _parse_retry_after("120") == 120.0
-    assert _MAX_RETRY_AFTER_SECONDS == 60.0
