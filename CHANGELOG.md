@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format is based on
 
 - `adaptive_request` rejects a path that contains `?` and says to use `params`. Before, the query was dropped and the call returned unfiltered data.
 - `adaptive_request` rejects `params` that is not a JSON object, such as a query string, a list or malformed JSON. Before, it was dropped and the call returned unfiltered data.
+- The tool generator no longer crashes on OpenAPI 3.1 type lists such as `["string", "null"]`. The server instructions and the `adaptive_request` description now say that this server is read-only, not the Adaptive API.
 - An empty or blank ID argument is now an error. Before, it requested the list path instead.
 - An ID argument of `enrollments` is now an error. Before, `get_phishing_campaign` and `get_training_campaign` requested the enrollments list instead.
 - The README and the missing-key error no longer suggest that an installed package reads a `.env` from the working directory. Set environment variables, or use `.env` from a source checkout.

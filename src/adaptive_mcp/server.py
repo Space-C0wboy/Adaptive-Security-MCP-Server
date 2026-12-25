@@ -43,7 +43,7 @@ def build_server() -> FastMCP:
             "are grouped by domain: Audit Logs, Groups, Phishing, Training, and Users. "
             "List endpoints are cursor-paginated — pass `page_after`/`page_size` and "
             "read the returned page cursor. Use `adaptive_request` for any read "
-            "endpoint without a dedicated tool. The API is read-only (GET only)."
+            "endpoint without a dedicated tool. This server is read-only (GET only)."
         ),
     )
     register_all(mcp)

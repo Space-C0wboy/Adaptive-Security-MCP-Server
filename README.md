@@ -239,7 +239,7 @@ from the committed `_generated/` modules and does not regenerate.
 
 Key generator behavior:
 - Operations are grouped by OpenAPI tag into one module per domain.
-- Only `GET` operations are generated (the API is read-only); path parameters are interpolated
+- Only `GET` operations are generated (this server is read-only); path parameters are interpolated
   into the URL and query parameters are forwarded with their spec defaults.
 - Tool names are the snake_case form of each `operationId`.
 
