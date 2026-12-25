@@ -175,9 +175,11 @@ class AdaptiveClient:
             try:
                 response = await self._client.get(url, params=params)
             except httpx.HTTPError as e:
+                # str() of an httpx timeout is usually empty, so always name the type.
+                reason = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
                 if attempt == _MAX_RETRIES - 1:
-                    raise AdaptiveAPIError(0, f"Network error: {e}") from e
-                logger.warning("Network error on attempt %d: %s", attempt + 1, e)
+                    raise AdaptiveAPIError(0, f"Network error: {reason}") from e
+                logger.warning("Network error on attempt %d: %s", attempt + 1, reason)
                 next_backoff = random.uniform(0, 2**attempt)
                 continue
 

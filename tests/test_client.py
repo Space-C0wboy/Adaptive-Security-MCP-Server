@@ -73,6 +73,17 @@ async def test_retries_on_network_error_then_succeeds(httpx_mock):
     await client.close()
 
 
+async def test_timeout_names_the_exception_type(httpx_mock, caplog):
+    for _ in range(3):
+        httpx_mock.add_exception(httpx.ReadTimeout(""))
+    client = AdaptiveClient(_cfg())
+    with pytest.raises(AdaptiveAPIError) as ei:
+        await client.request("/v2/users")
+    assert ei.value.message == "Network error: ReadTimeout"
+    assert "Network error on attempt 1: ReadTimeout" in caplog.messages
+    await client.close()
+
+
 async def test_raises_after_exhausting_retries_on_5xx(httpx_mock):
     for _ in range(3):
         httpx_mock.add_response(status_code=503)

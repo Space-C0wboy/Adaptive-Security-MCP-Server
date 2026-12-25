@@ -21,6 +21,7 @@ All notable changes to this project are documented here. The format is based on
 - The tool generator no longer crashes on OpenAPI 3.1 type lists such as `["string", "null"]`. The server instructions and the `adaptive_request` description now say that this server is read-only, not the Adaptive API.
 - An empty or blank ID argument is now an error. Before, it requested the list path instead.
 - An ID argument of `enrollments` is now an error. Before, `get_phishing_campaign` and `get_training_campaign` requested the enrollments list instead.
+- A network failure now names its type, so a timeout reads `Network error: ReadTimeout`. Before, the reason was often blank, in the error and in the retry warning.
 - The README and the missing-key error no longer suggest that an installed package reads a `.env` from the working directory. Set environment variables, or use `.env` from a source checkout.
 
 ## [0.1.3] - 2026-12-24
