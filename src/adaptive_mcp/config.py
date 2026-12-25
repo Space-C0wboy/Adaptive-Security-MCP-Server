@@ -49,9 +49,7 @@ class Config:
         """
         api_key = os.getenv("ADAPTIVE_API_KEY", "").strip()
         if not api_key:
-            raise ConfigError(
-                "ADAPTIVE_API_KEY is required. Set it in your environment or .env file."
-            )
+            raise ConfigError("ADAPTIVE_API_KEY is required. Set it as an environment variable.")
 
         if any(ord(c) < 32 or ord(c) == 127 for c in api_key):
             # httpx quotes an illegal header value in its error, which would expose the key.

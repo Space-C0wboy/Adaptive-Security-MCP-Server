@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format is based on
 - `adaptive_request` rejects `params` that is not a JSON object, such as a query string, a list or malformed JSON. Before, it was dropped and the call returned unfiltered data.
 - An empty or blank ID argument is now an error. Before, it requested the list path instead.
 - An ID argument of `enrollments` is now an error. Before, `get_phishing_campaign` and `get_training_campaign` requested the enrollments list instead.
+- The README and the missing-key error no longer suggest that an installed package reads a `.env` from the working directory. Set environment variables, or use `.env` from a source checkout.
 
 ## [0.1.3] - 2026-12-24
 

@@ -103,7 +103,10 @@ it for you on every request.
 
 ### Configuration
 
-Copy `.env.example` to `.env` and set:
+Set these as environment variables, for example in the `env` block of your MCP client
+([Editor integration](#editor-integration)). From a source checkout you can instead copy
+`.env.example` to `.env` in the repository root. An installed package looks for `.env` in its
+own install folder and the folders above it, not in your working directory.
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
