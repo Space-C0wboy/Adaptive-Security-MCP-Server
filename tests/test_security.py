@@ -55,6 +55,35 @@ async def test_request_tool_cannot_leave_the_api(httpx_mock, path):
     assert httpx_mock.get_requests() == []
 
 
+@pytest.mark.parametrize("params", [None, {"page_size": 5}])
+@pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
+async def test_request_tool_refuses_a_query_in_the_path(httpx_mock, params):
+    """httpx would replace it with ``params`` and return unfiltered data."""
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        with pytest.raises(ToolError, match="params"):
+            await mcp.call_tool("adaptive_request", {"path": "/v2/e?user_id=abc", "params": params})
+    assert httpx_mock.get_requests() == []
+
+
+@pytest.mark.parametrize("params", ["user_id=abc", '{"user_id": "abc"', '["abc"]'])
+@pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
+async def test_request_tool_refuses_params_that_are_not_an_object(httpx_mock, params):
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        with pytest.raises(ToolError, match="JSON object"):
+            await mcp.call_tool("adaptive_request", {"path": "/v2/e", "params": params})
+    assert httpx_mock.get_requests() == []
+
+
+@pytest.mark.parametrize("params", ["", "null"])
+async def test_request_tool_treats_blank_params_as_none(httpx_mock, params):
+    httpx_mock.add_response(json={})
+    async with Client(build_server()) as mcp:
+        await mcp.call_tool("adaptive_request", {"path": "/v2/e", "params": params})
+    assert httpx_mock.get_request().url.query == b""
+
+
 async def test_request_tool_still_accepts_dots_in_query_and_names(httpx_mock):
     httpx_mock.add_response(json={})
     async with Client(build_server()) as mcp:
@@ -98,9 +127,9 @@ async def test_id_argument_stays_one_path_segment_in_every_tool(httpx_mock):
             assert sent == re.sub(r"\{\w+\}", "a%2Fb%3Fx%3D1%23c%3Bd%25", template), name
 
 
-@pytest.mark.parametrize("value", ["..", "../groups", "..;x", "%2e%2e"])
+@pytest.mark.parametrize("value", ["", "  ", "..", "../groups", "..;x", "%2e%2e", "enrollments"])
 @pytest.mark.httpx_mock(assert_all_responses_were_requested=False)
-async def test_id_argument_cannot_climb_in_any_tool(httpx_mock, value):
+async def test_bad_id_argument_sends_nothing_in_any_tool(httpx_mock, value):
     httpx_mock.add_response(json={}, is_reusable=True)
     async with Client(build_server()) as mcp:
         for name, _, args in await _tools_with_path_arguments(mcp):

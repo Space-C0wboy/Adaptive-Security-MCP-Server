@@ -3,7 +3,7 @@
 Not every Adaptive endpoint necessarily has a dedicated generated tool. This
 catch-all runs a raw ``GET`` against an arbitrary path so an AI assistant can
 reach any read endpoint, including ones added after the tools were generated.
-The Adaptive API is entirely read-only, so this is GET-only by construction.
+This server is read-only, so this is GET-only by construction.
 """
 
 from __future__ import annotations
@@ -24,14 +24,19 @@ def register(mcp: FastMCP) -> None:
         description=(
             "Issue a raw GET request against the Adaptive API for endpoints not "
             "covered by a dedicated tool. Provide the path (e.g. '/v2/users' or "
-            "'/v2/users/{id}') and an optional dict of query parameters. The "
-            "Adaptive API is read-only, so only GET is supported."
+            "'/v2/users/{id}') and an optional dict of query parameters. This "
+            "server is read-only, so only GET is supported."
         ),
     )
     async def adaptive_request(
         path: Annotated[
             str,
-            Field(description="Request path beginning with '/', e.g. '/v2/phishing/campaigns'."),
+            Field(
+                description=(
+                    "Request path beginning with '/', e.g. '/v2/phishing/campaigns'. "
+                    "Must not contain '?': put query parameters in params."
+                )
+            ),
         ],
         params: Annotated[
             dict | str | None,

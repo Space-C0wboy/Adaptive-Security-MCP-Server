@@ -4,7 +4,7 @@ This is the network transport layer. The server and the generated tools speak to
 Adaptive exclusively through :class:`AdaptiveClient`, so authentication, retry/
 backoff, error handling, and connection pooling live in one place.
 
-Every Adaptive operation is an HTTP ``GET`` against the same base URL with a path
+Every request this client sends is an HTTP ``GET`` against the same base URL with a path
 and optional query parameters, so the client is deliberately thin — it knows how
 to send a GET safely and interpret the result, not anything about specific routes.
 """
@@ -63,7 +63,7 @@ def _parse_retry_after(header_value: str | None) -> float | None:
 
 
 def _check_path(path: str) -> None:
-    """Reject a path that could leave the API: every request carries the API key.
+    """Reject a path with a query, or one that could leave the API with the API key.
 
     A server may decode a path more than once or drop ``;params`` before it resolves dots,
     so the check looks at the fully decoded path, without them.
@@ -78,6 +78,9 @@ def _check_path(path: str) -> None:
     segments = [re.split(r"[;?#]", s, maxsplit=1)[0] for s in re.split(r"[/\\]", decoded)]
     if not path.startswith("/") or "." in segments or ".." in segments:
         raise ValueError("path must start with '/' and must not contain '.' or '..' segments")
+    # httpx replaces a query in the URL with ``params``, so its filters would be lost.
+    if "?" in path:
+        raise ValueError("path must not contain '?': put query parameters in params")
 
 
 class AdaptiveClient:
@@ -144,7 +147,7 @@ class AdaptiveClient:
             The parsed JSON body on success.
 
         Raises:
-            ValueError: if ``path`` could leave the API (see ``_check_path``).
+            ValueError: if ``path`` has a query or could leave the API (see ``_check_path``).
             AdaptiveAPIError: on HTTP ``>= 400``, a network failure that exhausts
                 all retries, or an undecodable (non-JSON) success body.
 
@@ -172,9 +175,11 @@ class AdaptiveClient:
             try:
                 response = await self._client.get(url, params=params)
             except httpx.HTTPError as e:
+                # str() of an httpx timeout is usually empty, so always name the type.
+                reason = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
                 if attempt == _MAX_RETRIES - 1:
-                    raise AdaptiveAPIError(0, f"Network error: {e}") from e
-                logger.warning("Network error on attempt %d: %s", attempt + 1, e)
+                    raise AdaptiveAPIError(0, f"Network error: {reason}") from e
+                logger.warning("Network error on attempt %d: %s", attempt + 1, reason)
                 next_backoff = random.uniform(0, 2**attempt)
                 continue
 

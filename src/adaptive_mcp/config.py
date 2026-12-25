@@ -9,6 +9,7 @@ single, already-validated source of truth.
 
 from __future__ import annotations
 
+import logging
 import math
 import os
 from dataclasses import dataclass
@@ -44,14 +45,12 @@ class Config:
 
         Raises:
             ConfigError: if the API key is missing, the base URL is malformed, or
-                a numeric field cannot be parsed. Validation happens here so
-                misconfiguration fails fast at startup.
+                a numeric field cannot be parsed, or the log level is unknown.
+                Validation happens here so misconfiguration fails fast at startup.
         """
         api_key = os.getenv("ADAPTIVE_API_KEY", "").strip()
         if not api_key:
-            raise ConfigError(
-                "ADAPTIVE_API_KEY is required. Set it in your environment or .env file."
-            )
+            raise ConfigError("ADAPTIVE_API_KEY is required. Set it as an environment variable.")
 
         if any(ord(c) < 32 or ord(c) == 127 for c in api_key):
             # httpx quotes an illegal header value in its error, which would expose the key.
@@ -72,7 +71,11 @@ class Config:
         if not math.isfinite(timeout) or timeout <= 0:
             raise ConfigError(f"ADAPTIVE_TIMEOUT must be a positive number (got {timeout!r})")
 
-        log_level = os.getenv("LOG_LEVEL", "INFO").upper()
+        log_level = os.getenv("LOG_LEVEL", "").strip().upper() or "INFO"
+        if not isinstance(logging.getLevelName(log_level), int):
+            raise ConfigError(
+                f"LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR or CRITICAL (got {log_level!r})"
+            )
         http_host = os.getenv("MCP_HTTP_HOST", "127.0.0.1")
         try:
             http_port = int(os.getenv("MCP_HTTP_PORT", "8765"))

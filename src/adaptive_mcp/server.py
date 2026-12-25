@@ -11,6 +11,7 @@ import argparse
 import logging
 import sys
 
+import fastmcp
 from fastmcp import FastMCP
 
 from .client import shutdown_client
@@ -42,7 +43,7 @@ def build_server() -> FastMCP:
             "are grouped by domain: Audit Logs, Groups, Phishing, Training, and Users. "
             "List endpoints are cursor-paginated — pass `page_after`/`page_size` and "
             "read the returned page cursor. Use `adaptive_request` for any read "
-            "endpoint without a dedicated tool. The API is read-only (GET only)."
+            "endpoint without a dedicated tool. This server is read-only (GET only)."
         ),
     )
     register_all(mcp)
@@ -72,6 +73,8 @@ def main() -> int:
                 transport="http",
                 host=args.host or config.http_host,
                 port=args.port or config.http_port,
+                # Off by default before fastmcp 4.2.9; "auto" stops DNS rebinding on loopback.
+                host_origin_protection=fastmcp.settings.http_host_origin_protection or "auto",
             )
     finally:
         import asyncio
