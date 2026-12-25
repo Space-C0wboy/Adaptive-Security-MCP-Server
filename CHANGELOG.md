@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format is based on
 ### Changed
 
 - The source distribution now holds only the code, tests, scripts, `docs/ENDPOINTS.md`, README, license and changelog (plus the packaging files the build adds). Internal planning documents and repository settings are no longer in it.
+- A release tag now runs the CI checks before publishing, and publishes only a commit that is on `master`.
 
 ### Fixed
 

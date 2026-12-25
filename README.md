@@ -252,7 +252,8 @@ uv run python scripts/generate_from_openapi.py  # regenerate tools + ENDPOINTS.m
 ```
 
 CI runs ruff + pytest on Python 3.10 / 3.11 / 3.12 (see `.github/workflows/ci.yml`). A pushed
-`v*` tag builds and publishes to PyPI via trusted publishing (see `.github/workflows/release.yml`).
+`v*` tag runs the same checks, then builds and publishes to PyPI via trusted publishing (see
+`.github/workflows/release.yml`). The tagged commit must be on `master`.
 
 ## License
 
