@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format is based on
 - The source distribution now holds only the code, tests, scripts, `docs/ENDPOINTS.md`, README, license and changelog (plus the packaging files the build adds). Internal planning documents and repository settings are no longer in it.
 - Tests now fail if the `Retry-After` cap is removed or `adaptive_request` stops accepting a stringified `params`.
 - A release tag now runs the CI checks before publishing, and publishes only a commit that is on `master`.
+- The wheel now includes the `LICENSE` file and the `py.typed` marker, so type checkers read the package's type hints.
 
 ### Fixed
 
