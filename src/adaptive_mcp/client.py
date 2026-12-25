@@ -4,7 +4,7 @@ This is the network transport layer. The server and the generated tools speak to
 Adaptive exclusively through :class:`AdaptiveClient`, so authentication, retry/
 backoff, error handling, and connection pooling live in one place.
 
-Every Adaptive operation is an HTTP ``GET`` against the same base URL with a path
+Every request this client sends is an HTTP ``GET`` against the same base URL with a path
 and optional query parameters, so the client is deliberately thin — it knows how
 to send a GET safely and interpret the result, not anything about specific routes.
 """

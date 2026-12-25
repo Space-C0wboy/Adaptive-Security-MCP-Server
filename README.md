@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/Space-C0wboy/Adaptive-Security-MCP-Server/actions/workflows/ci.yml/badge.svg)](https://github.com/Space-C0wboy/Adaptive-Security-MCP-Server/actions/workflows/ci.yml)
 [![status: beta](https://img.shields.io/badge/status-beta-orange.svg)](#)
-[![read-only API](https://img.shields.io/badge/API-read--only-brightgreen.svg)](#read-only-by-design)
+[![read-only server](https://img.shields.io/badge/server-read--only-brightgreen.svg)](#read-only-by-design)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes the
 **Adaptive Security Awareness Training API (v2)** (REST) to AI assistants. It provides
