@@ -53,6 +53,9 @@ def coerce_json(value: Any) -> Any:
 
 def path_segment(value: Any) -> str:
     """Percent-encode a path argument so it stays a single URL segment."""
+    if not str(value).strip():
+        # An empty segment would call the list endpoint instead.
+        raise ValueError("An ID argument must not be empty.")
     return quote(str(value), safe="")
 
 

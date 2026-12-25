@@ -13,13 +13,14 @@ All notable changes to this project are documented here. The format is based on
 ### Fixed
 
 - `adaptive_request` rejects a path that contains `?` and says to use `params`. Before, the query was dropped and the call returned unfiltered data.
+- An empty or blank ID argument is now an error. Before, it requested the list path instead.
 
 ## [0.1.3] - 2026-12-24
 
 ### Security
 
 - `adaptive_request` rejects a path that does not start with `/` or that contains `.` or `..` segments, also when they are encoded more than once or followed by `;`. Such a path could send the API token to another host.
-- ID arguments are percent-encoded, so an ID cannot change which endpoint is called.
+- ID arguments are percent-encoded, so an ID stays one path segment.
 - A control character in `ADAPTIVE_API_KEY` is now a startup error. Before, the request error quoted the key.
 
 ## [0.1.2] - 2026-11-05
