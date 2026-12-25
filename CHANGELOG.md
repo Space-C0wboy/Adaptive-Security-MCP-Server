@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format is based on
 
 - The HTTP transport, when bound to `127.0.0.1` or `localhost`, refuses a foreign `Host` or `Origin` on every supported Python and fastmcp version, so a web page can no longer reach the tools by DNS rebinding. Before, fastmcp older than 4.2.9 (Python 3.10 gets 4.1.8) had no such check. A server bound to `0.0.0.0` now also checks requests that arrive through loopback, for example from a proxy on the same machine; that is new on every fastmcp version. Behind a proxy or tunnel, set `FASTMCP_HTTP_ALLOWED_HOSTS` (see the README). `FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=false` is now ignored.
 
+### Changed
+
+- The source distribution now holds only the code, tests, scripts, `docs/ENDPOINTS.md`, README, license and changelog (plus the packaging files the build adds). Internal planning documents and repository settings are no longer in it.
+
 ### Fixed
 
 - `adaptive_request` rejects a path that contains `?` and says to use `params`. Before, the query was dropped and the call returned unfiltered data.

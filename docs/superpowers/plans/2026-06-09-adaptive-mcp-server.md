@@ -11,7 +11,7 @@
 **Reference:** `Source Material/Reliaquest-Greymatter-MCP-Server-main/` is the sibling project this mirrors. The design spec is `docs/superpowers/specs/2026-06-09-adaptive-mcp-server-design.md`.
 
 **Conventions for every task:**
-- Run commands from the repo root `C:\Users\kierstong\source\repos\adaptive-mcp-server`.
+- Run commands from the repo root.
 - `python` is not on PATH; use `uv run ...` for Python commands.
 - After a task's tests pass, also run `uv run ruff check .` before committing.
 
