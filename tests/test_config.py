@@ -65,3 +65,15 @@ def test_nonpositive_timeout(monkeypatch):
     _set_env(monkeypatch, ADAPTIVE_API_KEY="tok", ADAPTIVE_TIMEOUT="0")
     with pytest.raises(ConfigError):
         Config.from_env()
+
+
+@pytest.mark.parametrize(("raw", "level"), [("", "INFO"), ("  ", "INFO"), ("debug", "DEBUG")])
+def test_log_level_accepted(monkeypatch, raw, level):
+    _set_env(monkeypatch, ADAPTIVE_API_KEY="k", LOG_LEVEL=raw)
+    assert Config.from_env().log_level == level
+
+
+def test_bad_log_level(monkeypatch):
+    _set_env(monkeypatch, ADAPTIVE_API_KEY="k", LOG_LEVEL="verbose")
+    with pytest.raises(ConfigError, match="LOG_LEVEL"):
+        Config.from_env()

@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The format is based on
 
 ### Fixed
 
+- An unknown `LOG_LEVEL` is now a configuration error instead of a traceback, and an empty value means `INFO`.
 - `adaptive_request` rejects a path that contains `?` and says to use `params`. Before, the query was dropped and the call returned unfiltered data.
 - `adaptive_request` rejects `params` that is not a JSON object, such as a query string, a list or malformed JSON. Before, it was dropped and the call returned unfiltered data.
 - The tool generator no longer crashes on OpenAPI 3.1 type lists such as `["string", "null"]`. The server instructions and the `adaptive_request` description now say that this server is read-only, not the Adaptive API.
